@@ -28,6 +28,8 @@ public class GameGridHandler : MonoBehaviour
 	private GameObject tilePrefab;
 	[SerializeField]
 	private AssetsLoader assetCategory;
+	[SerializeField]
+	private ParticleEffectsManager particleEffectsManager;
 	public static BoardCell[,] gameBoard;
 	public static GameState gameState { get; private set; }
 	private TileBehaviour lastSpawnedTile;
@@ -41,6 +43,13 @@ public class GameGridHandler : MonoBehaviour
 		currentLevelProps = levelProps.First (x => x.levelType == levelType);
 		columnItemsCount = currentLevelProps.columnItemsCount;
 		rowItemsCount = currentLevelProps.rowItemsCount;
+		
+		// Initialize particle effects manager if not assigned
+		if (particleEffectsManager == null)
+		{
+			particleEffectsManager = ParticleEffectsManager.Instance;
+		}
+		
 		InitTilesColorsDict ();
 		InitTilesGrid ();
 	}
@@ -191,6 +200,43 @@ public class GameGridHandler : MonoBehaviour
 	{
 		var destroyedItemsRow = new List<int> ();
 		gameState = GameState.Moving;
+		
+		// Determine the match category from the first tile (all tiles in a match have the same category)
+		TileCategory matchCategory = tiles.Count > 0 ? tiles[0].tileCategory : TileCategory.Default;
+		TileColor matchColor = tiles.Count > 0 ? tiles[0].tileColor : TileColor.Blue;
+		
+		// Play particle effects based on match size
+		if (particleEffectsManager != null && tiles.Count > 0)
+		{
+			Vector3 centerPosition = Vector3.zero;
+			foreach (var tile in tiles)
+			{
+				centerPosition += tile.transform.position;
+			}
+			centerPosition /= tiles.Count;
+			
+			// Always play explosion
+			particleEffectsManager.PlayMatchExplosion(centerPosition, matchColor, matchCategory);
+			
+			// Play sparkles for each tile
+			foreach (var tile in tiles)
+			{
+				particleEffectsManager.PlaySparkles(tile.transform.position, matchColor);
+			}
+			
+			// Play star burst for larger matches
+			if (matchCategory == TileCategory.GroupB || matchCategory == TileCategory.GroupC)
+			{
+				particleEffectsManager.PlayStarBurst(centerPosition, matchColor);
+			}
+			
+			// Play combo effect for very large matches
+			if (matchCategory == TileCategory.GroupC)
+			{
+				particleEffectsManager.PlayComboEffect(centerPosition, matchCategory);
+			}
+		}
+		
 		foreach (var tile in tiles)
 		{
 			TileBehaviour destroyedTile;

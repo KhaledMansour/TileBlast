@@ -1,0 +1,126 @@
+PARTICLE EFFECTS SETUP GUIDE
+============================
+
+This guide explains how to set up the particle effect prefabs in Unity Editor to work with the ParticleEffectsManager system.
+
+REQUIRED PARTICLE PREFABS:
+--------------------------
+
+1. MatchExplosion.prefab
+   - Type: Particle System
+   - Purpose: Colorful burst when tiles are matched and destroyed
+   - Recommended Settings:
+     * Start Lifetime: 0.5 - 1.0 seconds
+     * Start Speed: 3 - 8
+     * Start Size: 0.1 - 0.3
+     * Start Color: White (will be overridden by code)
+     * Max Particles: 50 - 100
+     * Emission: Burst mode with 20-50 particles
+     * Shape: Circle or Sphere
+     * Color over Lifetime: Enabled (for gradient effect)
+     * Size over Lifetime: Enabled (fade out)
+     * Renderer: Use a sprite/texture for particles
+
+2. Sparkles.prefab
+   - Type: Particle System
+   - Purpose: Small sparkles around matched tiles
+   - Recommended Settings:
+     * Start Lifetime: 0.3 - 0.6 seconds
+     * Start Speed: 1 - 3
+     * Start Size: 0.05 - 0.15
+     * Max Particles: 30 - 50
+     * Emission: Rate over Time: 50-100
+     * Shape: Circle
+     * Color over Lifetime: Enabled
+     * Renderer: Star or sparkle sprite
+
+3. StarBurst.prefab
+   - Type: Particle System
+   - Purpose: Star-shaped particles for larger matches
+   - Recommended Settings:
+     * Start Lifetime: 0.8 - 1.2 seconds
+     * Start Speed: 5 - 10
+     * Start Size: 0.2 - 0.4
+     * Max Particles: 30 - 60
+     * Emission: Burst mode with 15-30 particles
+     * Shape: Circle
+     * Color over Lifetime: Enabled
+     * Renderer: Star sprite texture
+
+4. TrailEffect.prefab
+   - Type: Particle System
+   - Purpose: Trail effect when tiles fall down
+   - Recommended Settings:
+     * Start Lifetime: 0.2 - 0.5 seconds
+     * Start Speed: 0.5 - 2
+     * Start Size: 0.05 - 0.1
+     * Max Particles: 20 - 40
+     * Emission: Rate over Time: 20-50
+     * Shape: Edge (for trailing effect)
+     * Color over Lifetime: Enabled
+     * Renderer: Small particle sprite
+
+5. ComboEffect.prefab
+   - Type: Particle System
+   - Purpose: Special rainbow effect for very large matches (GroupC)
+   - Recommended Settings:
+     * Start Lifetime: 1.0 - 1.5 seconds
+     * Start Speed: 5 - 12
+     * Start Size: 0.3 - 0.6
+     * Max Particles: 100 - 200
+     * Emission: Burst mode with 50-100 particles
+     * Shape: Circle or Sphere
+     * Color over Lifetime: Enabled (rainbow gradient - set in code)
+     * Size over Lifetime: Enabled
+     * Renderer: Colorful particle sprite
+
+SETUP STEPS:
+------------
+
+1. Create each particle system in Unity:
+   - GameObject > Effects > Particle System
+   - Configure settings as recommended above
+   - Save as prefab in Assets/Prefabs/Particles/
+
+2. Assign prefabs to ParticleEffectsManager:
+   - Select the Environment GameObject in the scene
+   - Find or add ParticleEffectsManager component
+   - Drag each particle prefab into the corresponding field:
+     * Match Explosion
+     * Sparkles
+     * Star Burst
+     * Trail Effect
+     * Combo Effect
+
+3. Configure ParticleEffectsManager:
+   - Set Pool Size (default: 20, adjust based on performance)
+   - Particle Parent will be auto-created if not assigned
+
+4. Test the effects:
+   - Play the game and match tiles
+   - Effects should automatically trigger based on match size
+
+COLOR MATCHING:
+---------------
+The system automatically matches particle colors to tile colors:
+- Blue tiles → Blue particles
+- Green tiles → Green particles
+- Pink tiles → Pink particles
+- Purple tiles → Purple particles
+- Red tiles → Red particles
+- Yellow tiles → Yellow particles
+
+EFFECT INTENSITY:
+-----------------
+Effects automatically scale based on match category:
+- Default: Basic explosion
+- GroupA: Explosion + sparkles (1.5x intensity)
+- GroupB: Explosion + sparkles + star burst (2x intensity)
+- GroupC: All effects + combo effect (3x intensity)
+
+PERFORMANCE TIPS:
+-----------------
+- Keep particle counts reasonable (50-100 max per effect)
+- Use simple textures/sprites for particles
+- Adjust pool size based on device performance
+- Test on target devices to ensure smooth gameplay

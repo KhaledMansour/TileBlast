@@ -21,6 +21,7 @@ public class TileBehaviour : MonoBehaviour
 	private SpriteRenderer spriteRenderer;
 	private float yScale;
 	private Action onFinishMoving;
+	private ParticleSystem trailParticle;
 	public void InitTile(int xIndex, int yIndex, TileColor tileColor, Action<List<TileBehaviour>> onDestoryAction, Func<TileColor, TileCategory, Sprite> getTileSprite)
 	{
 		this.xIndex = xIndex;
@@ -42,6 +43,13 @@ public class TileBehaviour : MonoBehaviour
 		{
 			StopCoroutine (moveEnumerable);
 		}
+		
+		// Start trail effect when tile starts moving
+		if (ParticleEffectsManager.Instance != null)
+		{
+			trailParticle = ParticleEffectsManager.Instance.PlayTrailEffect(transform, tileColor);
+		}
+		
 		moveEnumerable = MoveToCell (cell.cellPosition);
 		StartCoroutine (moveEnumerable);
 	}
@@ -197,6 +205,14 @@ public class TileBehaviour : MonoBehaviour
 			timeElapsed += Time.deltaTime;
 		}
 		transform.position = pos;
+		
+		// Stop trail effect when tile finishes moving
+		if (trailParticle != null && ParticleEffectsManager.Instance != null)
+		{
+			ParticleEffectsManager.Instance.StopTrailEffect(trailParticle);
+			trailParticle = null;
+		}
+		
 		if (onFinishMoving != null)
 		{
 			onFinishMoving ();
@@ -230,6 +246,13 @@ public class TileBehaviour : MonoBehaviour
 		{
 			StopCoroutine (moveEnumerable);
 			moveEnumerable = null;
+		}
+		
+		// Stop trail effect when tile is returned to pool
+		if (trailParticle != null && ParticleEffectsManager.Instance != null)
+		{
+			ParticleEffectsManager.Instance.StopTrailEffect(trailParticle);
+			trailParticle = null;
 		}
 	}
 }
